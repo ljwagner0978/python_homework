@@ -45,21 +45,27 @@ with sqlite3.connect("../db/magazines.db") as conn:
 
     def add_subscription(cursor, subscriber_name, magazine_name, expiration_date):
                     try:
-                        cursor.execute("SELECT subscriber_id FROM subscribers WHERE name = ?", (subscriber_name,)) 
+                        cursor.execute("SELECT subscriber_name, magazine_name, FROM subscriptions WHERE subscriber_name = ? AND magazine_name = ?", (subscriber_name, magazine_name))
                         results = cursor.fetchall()
-                        if len(results) > 0:
-                            subscriber_id = results[0][0]
+                        if len(results) == 0:
+                            cursor.execute("SELECT subscriber_id FROM subscribers WHERE name = ?", (subscriber_name,)) 
+                            results = cursor.fetchall()
+                            if len(results) > 0:
+                                subscriber_id = results[0][0]
+                            else:
+                                print(f"There was no subscriber named {subscriber_name}.")
+                                return
+                            cursor.execute("SELECT magazine_id FROM magazines WHERE name = ?", (magazine_name,)) 
+                            results = cursor.fetchall()
+                            if len(results) > 0:
+                                magazine_id = results[0][0]
+                            else:
+                                print(f"There was no magazine named {magazine_name}.")
+                                return
+                            cursor.execute("INSERT INTO subscriptions (subscriber_name, magazine_name, expiration_date, subscriber_id, magazine_id) VALUES (?,?,?,?,?)", (subscriber_name, magazine_name, expiration_date, subscriber_id, magazine_id))
                         else:
-                            print(f"There was no subscriber named {subscriber_name}.")
+                            print("Duplicate record found.")
                             return
-                        cursor.execute("SELECT magazine_id FROM magazines WHERE name = ?", (magazine_name,)) 
-                        results = cursor.fetchall()
-                        if len(results) > 0:
-                            magazine_id = results[0][0]
-                        else:
-                            print(f"There was no magazine named {magazine_name}.")
-                            return
-                        cursor.execute("INSERT INTO subscriptions (subscriber_name, magazine_name, expiration_date, subscriber_id, magazine_id) VALUES (?,?,?,?,?)", (subscriber_name, magazine_name, expiration_date, subscriber_id, magazine_id))
                     except sqlite3.IntegrityError:
                         print(f"{subscriber_name} is already in the database.")
     
@@ -143,7 +149,7 @@ with sqlite3.connect("../db/magazines.db") as conn:
         for row in result:
             print(row)
         
-        cursor.execute("SELECT m.publisher_id, p.name, p.publisher_id FROM magazines m INNER JOIN publishers p ON p.publisher_id=m.publisher_id WHERE p.name = 'Roadside'")
+        cursor.execute("SELECT m.name FROM magazines m INNER JOIN publishers p ON p.publisher_id=m.publisher_id WHERE p.name = 'Roadside'")
         result = cursor.fetchall()
         for row in result:
             print(row)
