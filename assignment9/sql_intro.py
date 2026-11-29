@@ -11,7 +11,7 @@ with sqlite3.connect("../db/magazines.db") as conn:
         except sqlite3.IntegrityError:
             print(f"{name} is already in the database.")
             
-    def add_magazine(name, publisher_name):
+    def add_magazine(cursor, name, publisher_name):
             try:
                 cursor.execute("INSERT INTO magazines (name, publisher_name) VALUES (?,?)", (name, publisher_name))
                 cursor.execute("SELECT publisher_id FROM publisher WHERE name = ?", (publisher_name,)) 
@@ -25,9 +25,10 @@ with sqlite3.connect("../db/magazines.db") as conn:
             except sqlite3.IntegrityError:
                 print(f"{name} is already in the database.")
                 
-    def add_subscriber(name, magazine_name, address):
+    def add_subscriber(cursor, name, magazine_name, address):
             try:
-                cursor.execute("SELECT name, magazine_name, address FROM magazines WHERE name = ? AND magazine_name = ? AND address = ?", (name, magazine_name, address))
+                cursor.execute("SELECT name, magazine_name, address FROM subscribers WHERE name = ? AND magazine_name = ? AND address = ?", (name, magazine_name, address))
+                results = cursor.fetchall()
                 if len(results) == 0: 
                     cursor.execute("INSERT INTO subscribers (name, magazine_name, address) VALUES (?,?,?)", (name, magazine_name, address))
                     cursor.execute("SELECT magazine_id FROM magazines WHERE name = ?", (magazine_name,)) 
@@ -44,7 +45,7 @@ with sqlite3.connect("../db/magazines.db") as conn:
             except sqlite3.IntegrityError:
                     print(f"{name} is already in the database.")
 
-    def add_subscription(subscriber_name, magazine_name, expiration_date):
+    def add_subscription(cursor, subscriber_name, magazine_name, expiration_date):
                     try:
                         cursor.execute("INSERT INTO subscriptions (subscriber_name, magazine_name, expiration_date) VALUES (?,?,?)", (subscriber_name, magazine_name, expiration_date))
                         cursor.execute("SELECT subscriber_id FROM publisher WHERE name = ?", (subscriber_name,)) 
