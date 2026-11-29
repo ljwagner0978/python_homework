@@ -7,7 +7,7 @@ with sqlite3.connect("../db/magazines.db") as conn:
     
     def add_publisher(cursor, name):
         try:
-            cursor.execute("INSERT INTO publishers (name) VALUES (?)", (name))
+            cursor.execute("INSERT INTO publishers (name) VALUES (?)", (name,))
         except sqlite3.IntegrityError:
             print(f"{name} is already in the database.")
             
@@ -147,12 +147,7 @@ with sqlite3.connect("../db/magazines.db") as conn:
         for row in result:
             print(row)
         
-        cursor.execute("SELECT name FROM magazines ORDER BY name DESC")
-        result = cursor.fetchall()
-        for row in result:
-            print(row)
-        
-        cursor.execute("SELECT m.publisher_id, m.name, p.publisher_id FROM magazines m INNER JOIN publishers p ON p.publisher_id=m.publisher_id WHERE m.name = 'Roadside'")
+        cursor.execute("SELECT m.publisher_id, p.name, p.publisher_id FROM magazines m INNER JOIN publishers p ON p.publisher_id=m.publisher_id WHERE p.name = 'Roadside'")
         result = cursor.fetchall()
         for row in result:
             print(row)
