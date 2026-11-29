@@ -12,6 +12,11 @@ with sqlite3.connect("../db/school.db") as conn:
     cursor.execute("INSERT INTO Courses (course_name, instructor_name) VALUES ('Math 101', 'Dr. Sanchez')")
     cursor.execute("INSERT INTO Courses (course_name, instructor_name) VALUES ('English 101', 'Ms. Jones')") 
     cursor.execute("INSERT INTO Courses (course_name, instructor_name) VALUES ('Chemistry 101', 'Dr. Lee')") 
+    
+    cursor.execute("SELECT * FROM Students WHERE name = 'Jasmine'")
+    result = cursor.fetchall()
+    for row in result:
+        print(row)
 
     conn.commit() 
     # If the with block ends without an exception, the with statement commits the transaction for you.

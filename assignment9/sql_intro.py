@@ -5,6 +5,61 @@ with sqlite3.connect("../db/magazines.db") as conn:
     conn.execute("PRAGMA foreign_keys = 1")
     cursor = conn.cursor()
     
+    def add_publisher(cursor, name):
+        try:
+            cursor.execute("INSERT INTO publishers (name) VALUES (?)", (name))
+        except sqlite3.IntegrityError:
+            print(f"{name} is already in the database.")
+            
+    def add_magazine(name, publisher_name):
+            try:
+                cursor.execute("INSERT INTO magazines (name, publisher_name) VALUES (?,?)", (name, publisher_name))
+                cursor.execute("SELECT publisher_id FROM publisher WHERE name = ?", (publisher_name)) 
+                results = cursor.fetchall()
+                if len(results) > 0:
+                    publisher_id = results[0][0]
+                else:
+                    print(f"There was no publisher named {publisher_name}.")
+                    return
+                cursor.execute("INSERT INTO magazines (publisher_id) VALUES (?)", (publisher_id))
+            except sqlite3.IntegrityError:
+                print(f"{name} is already in the database.")
+                
+    def add_subscriber(name, magazine_name, address):
+                try:
+                    cursor.execute("INSERT INTO subscribers (name, magazine_name, address) VALUES (?,?,?)", (name, magazine_name, address))
+                    cursor.execute("SELECT magazine_id FROM magazines WHERE name = ?", (magazine_name)) 
+                    results = cursor.fetchall()
+                    if len(results) > 0:
+                        magazine_id = results[0][0]
+                    else:
+                        print(f"There was no magazine named {magazine_name}.")
+                        return
+                    cursor.execute("INSERT INTO subscribers (magazine_id) VALUES (?)", (magazine_id))
+                except sqlite3.IntegrityError:
+                    print(f"{name} is already in the database.")
+
+    def add_subscription(subscriber_name, magazine_name, expiration_date):
+                    try:
+                        cursor.execute("INSERT INTO subscriptions (subscriber_name, magazine_name, expiration_date) VALUES (?,?,?)", (subscriber_name, magazine_name, expiration_date))
+                        cursor.execute("SELECT subscriber_id FROM publisher WHERE name = ?", (subscriber_name)) 
+                        results = cursor.fetchall()
+                        if len(results) > 0:
+                            subscriber_id = results[0][0]
+                        else:
+                            print(f"There was no subscriber named {subscriber_name}.")
+                            return
+                        cursor.execute("SELECT magazine_id FROM magazines WHERE name = ?", (magazine_name)) 
+                        results = cursor.fetchall()
+                        if len(results) > 0:
+                            magazine_id = results[0][0]
+                        else:
+                            print(f"There was no magazine named {magazine_name}.")
+                            return
+                        cursor.execute("INSERT INTO subsriptions (subscriber_id, magazine_id) VALUES (?,?)", (subscriber_id, magazine_id))
+                    except sqlite3.IntegrityError:
+                        print(f"{subscriber_name} is already in the database.")
+    
     try:
         cursor.execute("""
                 CREATE TABLE IF NOT EXISTS publishers (
@@ -49,33 +104,52 @@ with sqlite3.connect("../db/magazines.db") as conn:
                     )
                 """)
         
-        cursor.execute("INSERT INTO publishers (name) VALUES ('Roadside', 'Carven Publishers', 'Panda House')")
+        add_publisher(cursor, 'Roadside')
+        add_publisher(cursor, 'Carven Publishers')
+        add_publisher(cursor, 'Panda House')
         
-        cursor.execute("INSERT INTO magazines (name, pulisher_name) VALUES ('Sunday Weekly', 'Roadside')")
-        cursor.execute("INSERT INTO magazines (name, pulisher_name) VALUES ('Nature's Artist', 'Carven Publishers')")
-        cursor.execute("INSERT INTO magazines (name, pulisher_name) VALUES ('Mellow Vibes', 'Panda House')")
-        cursor.execute("INSERT INTO magazines (name, pulisher_name) VALUES ('Mountainside Views', 'Roadside')")
+        add_magazine(cursor, 'Sunday Weekly', 'Roadside')
+        add_magazine(cursor, 'Natural Artist', 'Carven Publishers')
+        add_magazine(cursor, 'Mellow Vibes', 'Panda House')
+        add_magazine(cursor, 'Mountainside Views', 'Roadside')
         
-        cursor.execute("INSERT INTO subscribers (name, magazine_name, address) VALUES ('Billy Porch', 'Roadside', '123 Avenue, Chicago, IL')")
-        cursor.execute("INSERT INTO subscribers (name, magazine_name, address) VALUES ('Jezebel Sade', 'Mountainside Views', '123 Avenue, Raleigh, NC')")
-        cursor.execute("INSERT INTO subscribers (name, magazine_name, address) VALUES ('Candice Wilson', 'Mellow Vibes', '123 Avenue, Winston-Salem, NC')")
-        cursor.execute("INSERT INTO subscribers (name, magazine_name, address) VALUES ('Courage Cooper', 'Roadside', '123 Avenue, Topeka, KS')")
-        cursor.execute("INSERT INTO subscribers (name, magazine_name, address) VALUES ('Gordon Avery', 'Nature's Artist', '123 Avenue, Los Angeles, CA')")
-        cursor.execute("INSERT INTO subscribers (name, magazine_name, address) VALUES ('Zachary Taylor', 'Nature's Artist', '123 Avenue, San Francisco, CA')")
-        cursor.execute("INSERT INTO subscribers (name, magazine_name, address) VALUES ('Connor Creech', 'Sunday Weekly', '123 Avenue, San Diego, CA')")
-        cursor.execute("INSERT INTO subscribers (name, magazine_name, address) VALUES ('Sarah Connor', 'Mellow Vibes', '123 Avenue, Whittier, CA')")
+        add_subscriber(cursor, 'Billy Porch', 'Roadside', '123 Avenue, Chicago, IL')
+        add_subscriber(cursor, 'Jezebel Sade', 'Mountainside Views', '123 Avenue, Raleigh, NC')
+        add_subscriber(cursor, 'Candice Wilson', 'Mellow Vibes', '123 Avenue, Winston-Salem, NC')
+        add_subscriber(cursor, 'Courage Cooper', 'Roadside', '123 Avenue, Topeka, KS')
+        add_subscriber(cursor, 'Gordon Avery', 'Natural Artist', '123 Avenue, Los Angeles, CA')
+        add_subscriber(cursor, 'Zachary Taylor', 'Natural Artist', '123 Avenue, San Francisco, CA')
+        add_subscriber(cursor, 'Connor Creech', 'Sunday Weekly', '123 Avenue, San Diego, CA')
+        add_subscriber(cursor, 'Sarah Connor', 'Mellow Vibes', '123 Avenue, Whittier, CA')
         
-        cursor.execute("INSERT INTO subscriptions (subscriber_name, magazine_name, expiration_date) VALUES ('Billy Porch', 'Roadside', '2026-10-29')")
-        cursor.execute("INSERT INTO subscriptions (subscriber_name, magazine_name, expiration_date) VALUES ('Jezebel Sade', 'Mountainside Views', '2027-10-29')")
-        cursor.execute("INSERT INTO subscriptions (subscriber_name, magazine_name, expiration_date) VALUES ('Candice Wilson', 'Mellow Vibes', '2027-01-01')")
-        cursor.execute("INSERT INTO subscriptions (subscriber_name, magazine_name, expiration_date) VALUES ('Courage Cooper', 'Roadside', '2027-01-01')")
-        cursor.execute("INSERT INTO subscriptions (subscriber_name, magazine_name, expiration_date) VALUES ('Gordon Avery', 'Nature's Artist', '2027-08-01')")
-        cursor.execute("INSERT INTO subscriptions (subscriber_name, magazine_name, expiration_date) VALUES ('Zachary Taylor', 'Nature's Artist', '2027-07-19')")
-        cursor.execute("INSERT INTO subscriptions (subscriber_name, magazine_name, expiration_date) VALUES ('Connor Creech', 'Sunday Weekly', '2027-02-01')")
-        cursor.execute("INSERT INTO subscriptions (subscriber_name, magazine_name, expiration_date) VALUES ('Sarah Connor', 'Mellow Vibes', '2027-09-03')")
+        add_subscription(cursor, 'Billy Porch', 'Roadside', '2026-10-29')
+        add_subscription(cursor, 'Jezebel Sade', 'Mountainside Views', '2027-10-29')
+        add_subscription(cursor, 'Candice Wilson', 'Mellow Vibes', '2027-01-01')
+        add_subscription(cursor, 'Courage Cooper', 'Roadside', '2027-01-01')
+        add_subscription(cursor, 'Gordon Avery', 'Natural Artist', '2027-08-01')
+        add_subscription(cursor, 'Zachary Taylor', 'Natural Artist', '2027-07-19')
+        add_subscription(cursor, 'Connor Creech', 'Sunday Weekly', '2027-02-01')
+        add_subscription(cursor, 'Sarah Connor', 'Mellow Vibes', '2027-09-03')
         
+        cursor.execute("SELECT * FROM subscribers")
+        result = cursor.fetchall()
+        for row in result:
+            print(row)
+            
+        cursor.execute("SELECT name FROM magazines ORDER BY name DESC ")
+        result = cursor.fetchall()
+        for row in result:
+            print(row)
         
+        cursor.execute("SELECT name FROM magazines ORDER BY name DESC ")
+        result = cursor.fetchall()
+        for row in result:
+            print(row)
         
+        cursor.execute("SELECT name FROM magazines m INNER JOIN publishers p WHERE p.name = 'Roadside'")
+        result = cursor.fetchall()
+        for row in result:
+            print(row)
         
     except sqlite3.IntegrityError:
         print(f"Something went wrong.")
