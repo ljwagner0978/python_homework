@@ -101,7 +101,7 @@ with sqlite3.connect("../db/magazines.db") as conn:
                     magazine_name VARCHAR NOT NULL,
                     FOREIGN KEY (subscriber_id) REFERENCES subscribers (subscriber_id),
                     FOREIGN KEY (magazine_id) REFERENCES magazines (magazine_id),
-                    exipiration_date DATE NOT NULL
+                    expiration_date DATE NOT NULL
                     
                     )
                 """)
