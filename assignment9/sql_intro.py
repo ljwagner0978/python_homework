@@ -45,7 +45,7 @@ with sqlite3.connect("../db/magazines.db") as conn:
 
     def add_subscription(cursor, subscriber_name, magazine_name, expiration_date):
                     try:
-                        cursor.execute("SELECT subscriber_id FROM publishers WHERE name = ?", (subscriber_name,)) 
+                        cursor.execute("SELECT subscriber_id FROM subscribers WHERE name = ?", (subscriber_name,)) 
                         results = cursor.fetchall()
                         if len(results) > 0:
                             subscriber_id = results[0][0]
