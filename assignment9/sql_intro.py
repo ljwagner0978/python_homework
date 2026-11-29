@@ -14,14 +14,14 @@ with sqlite3.connect("../db/magazines.db") as conn:
     def add_magazine(cursor, name, publisher_name):
             try:
                 cursor.execute("INSERT INTO magazines (name, publisher_name) VALUES (?,?)", (name, publisher_name))
-                cursor.execute("SELECT publisher_id FROM publisher WHERE name = ?", (publisher_name,)) 
+                cursor.execute("SELECT publisher_id FROM publishers WHERE name = ?", (publisher_name,)) 
                 results = cursor.fetchall()
                 if len(results) > 0:
                     publisher_id = results[0][0]
                 else:
                     print(f"There was no publisher named {publisher_name}.")
                     return
-                cursor.execute("INSERT INTO magazines (publisher_id) VALUES (?)", (publisher_id))
+                cursor.execute("INSERT INTO magazines (publisher_id) VALUES (?)", (publisher_id,))
             except sqlite3.IntegrityError:
                 print(f"{name} is already in the database.")
                 
@@ -38,7 +38,7 @@ with sqlite3.connect("../db/magazines.db") as conn:
                     else:
                         print(f"There was no magazine named {magazine_name}.")
                         return
-                    cursor.execute("INSERT INTO subscribers (magazine_id) VALUES (?)", (magazine_id))
+                    cursor.execute("INSERT INTO subscribers (magazine_id) VALUES (?)", (magazine_id,))
                 else:
                     print("Duplicate record found.")
                     return
@@ -48,7 +48,7 @@ with sqlite3.connect("../db/magazines.db") as conn:
     def add_subscription(cursor, subscriber_name, magazine_name, expiration_date):
                     try:
                         cursor.execute("INSERT INTO subscriptions (subscriber_name, magazine_name, expiration_date) VALUES (?,?,?)", (subscriber_name, magazine_name, expiration_date))
-                        cursor.execute("SELECT subscriber_id FROM publisher WHERE name = ?", (subscriber_name,)) 
+                        cursor.execute("SELECT subscriber_id FROM publishers WHERE name = ?", (subscriber_name,)) 
                         results = cursor.fetchall()
                         if len(results) > 0:
                             subscriber_id = results[0][0]
