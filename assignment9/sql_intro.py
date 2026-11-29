@@ -14,7 +14,7 @@ with sqlite3.connect("../db/magazines.db") as conn:
     def add_magazine(name, publisher_name):
             try:
                 cursor.execute("INSERT INTO magazines (name, publisher_name) VALUES (?,?)", (name, publisher_name))
-                cursor.execute("SELECT publisher_id FROM publisher WHERE name = ?", (publisher_name)) 
+                cursor.execute("SELECT publisher_id FROM publisher WHERE name = ?", (publisher_name,)) 
                 results = cursor.fetchall()
                 if len(results) > 0:
                     publisher_id = results[0][0]
@@ -26,9 +26,11 @@ with sqlite3.connect("../db/magazines.db") as conn:
                 print(f"{name} is already in the database.")
                 
     def add_subscriber(name, magazine_name, address):
-                try:
+            try:
+                cursor.execute("SELECT name, magazine_name, address FROM magazines WHERE name = ? AND magazine_name = ? AND address = ?", (name, magazine_name, address))
+                if len(results) == 0: 
                     cursor.execute("INSERT INTO subscribers (name, magazine_name, address) VALUES (?,?,?)", (name, magazine_name, address))
-                    cursor.execute("SELECT magazine_id FROM magazines WHERE name = ?", (magazine_name)) 
+                    cursor.execute("SELECT magazine_id FROM magazines WHERE name = ?", (magazine_name,)) 
                     results = cursor.fetchall()
                     if len(results) > 0:
                         magazine_id = results[0][0]
@@ -36,20 +38,23 @@ with sqlite3.connect("../db/magazines.db") as conn:
                         print(f"There was no magazine named {magazine_name}.")
                         return
                     cursor.execute("INSERT INTO subscribers (magazine_id) VALUES (?)", (magazine_id))
-                except sqlite3.IntegrityError:
+                else:
+                    print("Duplicate record found.")
+                    return
+            except sqlite3.IntegrityError:
                     print(f"{name} is already in the database.")
 
     def add_subscription(subscriber_name, magazine_name, expiration_date):
                     try:
                         cursor.execute("INSERT INTO subscriptions (subscriber_name, magazine_name, expiration_date) VALUES (?,?,?)", (subscriber_name, magazine_name, expiration_date))
-                        cursor.execute("SELECT subscriber_id FROM publisher WHERE name = ?", (subscriber_name)) 
+                        cursor.execute("SELECT subscriber_id FROM publisher WHERE name = ?", (subscriber_name,)) 
                         results = cursor.fetchall()
                         if len(results) > 0:
                             subscriber_id = results[0][0]
                         else:
                             print(f"There was no subscriber named {subscriber_name}.")
                             return
-                        cursor.execute("SELECT magazine_id FROM magazines WHERE name = ?", (magazine_name)) 
+                        cursor.execute("SELECT magazine_id FROM magazines WHERE name = ?", (magazine_name,)) 
                         results = cursor.fetchall()
                         if len(results) > 0:
                             magazine_id = results[0][0]
@@ -136,17 +141,17 @@ with sqlite3.connect("../db/magazines.db") as conn:
         for row in result:
             print(row)
             
-        cursor.execute("SELECT name FROM magazines ORDER BY name DESC ")
+        cursor.execute("SELECT name FROM magazines ORDER BY name DESC")
         result = cursor.fetchall()
         for row in result:
             print(row)
         
-        cursor.execute("SELECT name FROM magazines ORDER BY name DESC ")
+        cursor.execute("SELECT name FROM magazines ORDER BY name DESC")
         result = cursor.fetchall()
         for row in result:
             print(row)
         
-        cursor.execute("SELECT name FROM magazines m INNER JOIN publishers p WHERE p.name = 'Roadside'")
+        cursor.execute("SELECT m.publisher_id, m.name, p.publisher_id FROM magazines m INNER JOIN publishers p ON p.publisher_id=m.publisher_id WHERE m.name = 'Roadside'")
         result = cursor.fetchall()
         for row in result:
             print(row)
