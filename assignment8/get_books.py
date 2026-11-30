@@ -12,10 +12,7 @@ driver.get("https://books.toscrape.com/")
 
 results = []
 try:
-    see_also_h2 = driver.find_element(By.CSS_SELECTOR,'[id="See_also"]') # our starting point
-    parent_div = see_also_h2.find_element(By.XPATH, '..') # up to the parent div
-    see_also_div = parent_div.find_element(By.XPATH,'following-sibling::div' ) # over to the div with all the links
-    link_elements = see_also_div.find_elements(By.CSS_SELECTOR, 'a')
+    link_elements = driver.find_elements(By.XPATH, '/html/body/div/div/div/div/section/div[2]/ol/li[1]')
     for link in link_elements:
         title = link.get_attribute("title")
         price = link.get_attribute("product_price")
