@@ -5,6 +5,8 @@ from selenium import webdriver
 from selenium.webdriver.chrome.service import Service as ChromeService
 from webdriver_manager.chrome import ChromeDriverManager
 from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
 from selenium.common.exceptions import NoSuchElementException
 
 driver = webdriver.Chrome(service=ChromeService(ChromeDriverManager().install()))
@@ -12,13 +14,13 @@ driver.get("https://books.toscrape.com/")
 
 results = []
 try:
-    link_elements = driver.find_elements(By.XPATH, '/html/body/div/div/div/div/section/div[2]/ol/li[1]')
-    for link in link_elements:
-        title = link.get_attribute("title")
-        price = link.get_attribute("product_price")
-        star_rating = link.get_attribute("star-rating Three")
-        star_rating = star_rating.replace("star-rating", "").strip()
-
+    books = driver.find_elements(By.CSS_SELECTOR, "article.product_pod")
+    for book in books:
+        title = book.find_element(By.CSS_SELECTOR, "h3 a").get_attribute("title")
+        price = book.find_element(By.CLASS_NAME, "price_color").text
+        rating_class = book.find_element(By.CSS_SELECTOR, "p.star-rating").get_attribute("class")
+        star_rating = rating_class.split()[-1]
+    
         if title and star_rating and price:
             new_dict = [{
                 "Title": title,
@@ -30,7 +32,7 @@ try:
             print("One or more values was not found.")
           
 except NoSuchElementException: # find_element() raises this exception if nothing matches
-    print("The See also section was not found.")
+    print("Nothing was not found.")
 
 results_df = pd.DataFrame(results)
 print(results_df)
