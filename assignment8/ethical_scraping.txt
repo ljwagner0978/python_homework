@@ -1,0 +1,6 @@
+Which sections of the website are restricted for crawling?
+
+
+Are there specific rules for certain user agents?
+
+
