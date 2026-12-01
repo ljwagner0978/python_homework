@@ -26,6 +26,8 @@ try:
         results.append(vul_dict)
 except NoSuchElementException: # find_element() raises this exception if nothing matches
     print("Nothing was not found.")
+    
+print(results)
 
 results_df = pd.DataFrame(results) 
 results_df.to_csv("owasp_top_10.csv", sep = ",", index=False)
