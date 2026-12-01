@@ -1,0 +1,1 @@
+I had multiple challenges in understanding the HTML structure flow. I ultimately used AI to parse through the HTML code to understand how to pinpoint which CSS element I needed to pull the information I needed.

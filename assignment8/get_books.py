@@ -5,8 +5,6 @@ from selenium import webdriver
 from selenium.webdriver.chrome.service import Service as ChromeService
 from webdriver_manager.chrome import ChromeDriverManager
 from selenium.webdriver.common.by import By
-from selenium.webdriver.support.ui import WebDriverWait
-from selenium.webdriver.support import expected_conditions as EC
 from selenium.common.exceptions import NoSuchElementException
 
 driver = webdriver.Chrome(service=ChromeService(ChromeDriverManager().install()))
@@ -22,11 +20,11 @@ try:
         star_rating = rating_class.split()[-1]
     
         if title and star_rating and price:
-            new_dict = [{
+            new_dict = {
                 "Title": title,
                 "Price": price,
                 "Rating": star_rating
-            }]
+            }
             results.append(new_dict)
         else:
             print("One or more values was not found.")
