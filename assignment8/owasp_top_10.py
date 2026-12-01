@@ -10,9 +10,11 @@ from selenium.common.exceptions import NoSuchElementException
 driver = webdriver.Chrome(service=ChromeService(ChromeDriverManager().install()))
 driver.get("https://top10.owasp.org/2025/")
 
+# Task 6
+
 results = []
 try:
-    reasons = driver.find_elements(By.XPATH, '/html/body/div[3]/main/div/div[3]/article/ol')
+    reasons = driver.find_elements(By.XPATH, '/html/body/div[3]/main/div/div[3]/article/ol/li')
     for reason in reasons:
         title = reason.find_element(By.CSS_SELECTOR, "a").text
         new_title = title.split('-')[1].strip()
@@ -26,4 +28,4 @@ except NoSuchElementException: # find_element() raises this exception if nothing
     print("Nothing was not found.")
 
 results_df = pd.DataFrame(results) 
-results_df.to_csv("owasp_top_10.csv", sep = ",")
+results_df.to_csv("owasp_top_10.csv", sep = ",", index=False)

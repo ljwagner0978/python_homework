@@ -10,6 +10,8 @@ from selenium.common.exceptions import NoSuchElementException
 driver = webdriver.Chrome(service=ChromeService(ChromeDriverManager().install()))
 driver.get("https://books.toscrape.com/")
 
+# Task 3
+
 results = []
 try:
     books = driver.find_elements(By.CSS_SELECTOR, "article.product_pod")
@@ -35,5 +37,6 @@ except NoSuchElementException: # find_element() raises this exception if nothing
 results_df = pd.DataFrame(results)
 print(results_df)
 
-results_df.to_csv("get_books.csv", sep = ",")
-results_df.to_json("get_books.json")
+# Task 4
+results_df.to_csv("get_books.csv", sep = ",", index=False)
+results_df.to_json("get_books.json", index=False)
