@@ -115,10 +115,12 @@ try:
         
         for prod in product_ids:
             cursor.execute("SELECT order_id, product_id, quantity FROM line_items WHERE order_id = ? AND product_id = ? AND quantity = ?", (order_id, prod, 10))
+            results = cursor.fetchall()
             if len(results) == 0:
                 cursor.execute("INSERT INTO line_items (order_id, product_id, quantity) VALUES (?,?,?) RETURNING order_id", (order_id, prod, 10))
             cursor.execute("SELECT line_item_id FROM line_items WHERE order_id = ? AND product_id= ?", (order_id, prod))
             line_item_id = cursor.fetchall()[0][0]
+            print(line_item_id)
                 
             query5 = """
                     SELECT i.line_item_id,
@@ -126,9 +128,10 @@ try:
                     p.product_name
                     FROM line_items AS i
                     INNER JOIN products AS p
-                    WHERE line_item_id = ?;
+                        ON i.product_id = p.product_id
+                    WHERE i.line_item_id = ?;
                     """
-            cursor.execute(query5, (line_item_id))
+            cursor.execute(query5, (line_item_id,))
             print(cursor.fetchall())
                           
 except sqlite3.OperationalError as e:
@@ -153,7 +156,7 @@ try:
             LEFT JOIN orders AS o
                 ON e.employee_id = o.employee_id
             GROUP BY e.employee_id
-            HAVING COUNT(o.order_id > 5);
+            HAVING COUNT(o.order_id) > 5;
             """
             
     cursor.execute(query)
@@ -163,3 +166,5 @@ try:
     
 except sqlite3.OperationalError as e:
     print(f"{e.sqlite_errorname} - {e}")
+
+conn.close()
