@@ -1,0 +1,2 @@
+I had multiple challenges in understanding the HTML structure flow. I needed external help to parse through the HTML code to understand how to pinpoint which CSS element I needed to pull the information I desired.
+Task 1: Also, I looked at https://books.toscrape.com/robots.txt and compared it to a restrictive site. This website had no robots.txt file. It is good practice to check as a site's policy can change at any time.

@@ -1,0 +1,11 @@
+Which sections of the website are restricted for crawling?
+
+Dynamically-generated pages are banned from web scraping.
+
+Are there specific rules for certain user agents?
+
+Yes, there are specific rules for certain user agents. If user agents are spamming or are otherwise using the data in an irresponsible or malicious manner, wikipedia will ban the user agent.
+
+The purpose of robot.txt is to share which bots are banned due to irresponsible scraping practices. Another purpose is to share what responsible web scraping practices entail.
+
+
