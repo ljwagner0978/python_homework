@@ -113,13 +113,22 @@ try:
         cursor.execute(query4, (customer_id, employee_id, date))
         order_id = cursor.fetchall()[0][0]
         
+        line_item_ids = []
         for prod in product_ids:
             if order_id:
                 cursor.execute("SELECT order_id, product_id, quantity FROM line_items WHERE order_id = ? AND product_id = ? AND quantity = ?", (order_id, prod, 10))
                 if len(results) == 0:
                     cursor.execute("INSERT INTO line_items (order_id, product_id, quantity) VALUES (?,?,?)", (order_id, prod, 10))
-        
-                        
+                query5 = """
+                        SELECT line_item_id
+                        FROM line_items
+                        WHERE order_id = ?
+                        AND product_id= ?;
+                        """
+                cursor.execute(query5, (order_id, prod))
+                line_item_ids.append(cursor.fetchall()[0][0])
+        print(line_item_ids)
+                          
 except sqlite3.OperationalError as e:
     print(f"{e.sqlite_errorname} - {e}")
 
