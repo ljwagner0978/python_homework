@@ -101,26 +101,21 @@ try:
             cursor.execute("SELECT customer_id, employee_id, date FROM orders WHERE customer_id = ? AND employee_id = ? AND date = ?", (customer_id, employee_id, date))
             results = cursor.fetchall()
             if len(results) == 0:
-                cursor.execute("INSERT INTO orders (customer_id, employee_id, date) VALUES (?,?,?)", (customer_id, employee_id, date))
-                
-        query4 = """
-                SELECT order_id
-                FROM orders
-                WHERE customer_id = ?
-                AND employee_id = ?
-                AND date = ?;
-                """
-        cursor.execute(query4, (customer_id, employee_id, date))
-        order_id = cursor.fetchall()[0][0]
+                cursor.execute("INSERT INTO orders (customer_id, employee_id, date) VALUES (?,?,?) RETURNING order_id", (customer_id, employee_id, date))
+                order_id = cursor.fetchall()[0][0]
+            else:
+                cursor.execute("SELECT order_id from orders WHERE customer_id = ? AND employee_id = ? AND date = ?",(customer_id, employee_id, date))
+                order_id = cursor.fetchall()[0][0]
         
         for prod in product_ids:
             cursor.execute("SELECT order_id, product_id, quantity FROM line_items WHERE order_id = ? AND product_id = ? AND quantity = ?", (order_id, prod, 10))
             results = cursor.fetchall()
             if len(results) == 0:
-                cursor.execute("INSERT INTO line_items (order_id, product_id, quantity) VALUES (?,?,?) RETURNING order_id", (order_id, prod, 10))
-            cursor.execute("SELECT line_item_id FROM line_items WHERE order_id = ? AND product_id= ?", (order_id, prod))
-            line_item_id = cursor.fetchall()[0][0]
-            print(line_item_id)
+                cursor.execute("INSERT INTO line_items (order_id, product_id, quantity) VALUES (?,?,?) RETURNING line_item_id", (order_id, prod, 10))
+                line_item_id = cursor.fetchall()[0][0]
+            else:
+                cursor.execute("SELECT line_item_id FROM line_items WHERE order_id = ? AND product_id = ? AND quantity = ?",(order_id, prod, 10))
+                line_item_id = cursor.fetchall()[0][0]
                 
             query5 = """
                     SELECT i.line_item_id,
